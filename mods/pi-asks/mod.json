@@ -1,0 +1,17 @@
+{
+  "place": "none",
+  "overlay": {
+    "width": 420,
+    "height": 520
+  },
+  "palette": [
+    {
+      "title": "Pi asks: answer the newest question",
+      "command": "mod.open",
+      "args": {
+        "name": "pi-asks"
+      },
+      "words": "pi ask answer question agent subagent"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+ "_note": "Herdr 2026-11-26: the props toast-plus received for its own agent toast (a pi in a background tab finished), and agents() for that terminal at that moment (status still working). Captured live by toast-plus build 2.",
+ "props": {
+  "title": "Pi finished",
+  "body": "demo-project / toast-capture",
+  "level": "info",
+  "action": {
+   "name": "agent.focus",
+   "args": {
+    "terminal": "t47"
+   }
+  },
+  "overlay": "o237"
+ },
+ "agent": {
+  "address": "t47",
+  "pane": "p43fa8123b4ae664138fe01219e8317d2",
+  "space": "sp89c2d2cfa4843c97f396748c59208749",
+  "space_name": "demo-project",
+  "tab": "tbb5dfa6de576e2bbef01a2ad769880b76",
+  "tab_index": 3,
+  "tab_name": "toast-capture",
+  "pane_name": null,
+  "status": "working",
+  "app": "pi",
+  "program": {
+   "key": "pi",
+   "name": "Pi",
+   "icon": "icons/pi.svg",
+   "tint": false,
+   "tile": "#1c1d21",
+   "color": "#ffffff",
+   "shell": false,
+   "agent": true
+  },
+  "title": "π - demo-project",
+  "seq": 512,
+  "pinned": false,
+  "focused": false
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "_note": "break-ui worst cases for toast-plus: a very long name, a 20-line message, 6 toasts at once, no agent match. Posted live by a scratch mod during build 2.",
+ "toasts": [
+  {
+   "title": "Pi finished with an extraordinarily long subagent name that should truncate rather than push the chip and the age off the card",
+   "body": "short",
+   "level": "success"
+  },
+  {
+   "title": "Build log",
+   "body": "line 1: npm ERR! code ELIFECYCLE — the build script exited with status 1 while compiling mods/toast-plus/main.js\nline 2: npm ERR! code ELIFECYCLE — the build script exited with status 1 while compiling mods/toast-plus/main.js\nline 3: npm ERR! code ELIFECYCLE — the build script exited with status 1 while compiling mods/toast-plus/main.js\nline 4: npm ERR! code ELIFECYCLE — the build script exited with status 1 while compiling mods/toast-plus/main.js\nline 5: npm ERR! code ELIFECYCLE — the build script exited with status 1 while compiling mods/toast-plus/main.js\nline 6: npm ERR! code ELIFECYCLE — the build script exited with status 1 while compiling mods/toast-plus/main.js\nline 7: npm ERR! code ELIFECYCLE — the build script exited with status 1 while compiling mods/toast-plus/main.js\nline 8: npm ERR! code ELIFECYCLE — the build script exited with status 1 while compiling mods/toast-plus/main.js\nline 9: npm ERR! code ELIFECYCLE — the build script exited with status 1 while compiling mods/toast-plus/main.js\nline 10: npm ERR! code ELIFECYCLE — the build script exited with status 1 while compiling mods/toast-plus/main.js\nline 11: npm ERR! code ELIFECYCLE — the build script exited with status 1 while compiling mods/toast-plus/main.js\nline 12: npm ERR! code ELIFECYCLE — the build script exited with status 1 while compiling mods/toast-plus/main.js\nline 13: npm ERR! code ELIFECYCLE — the build script exited with status 1 while compiling mods/toast-plus/main.js\nline 14: npm ERR! code ELIFECYCLE — the build script exited with status 1 while compiling mods/toast-plus/main.js\nline 15: npm ERR! code ELIFECYCLE — the build script exited with status 1 while compiling mods/toast-plus/main.js\nline 16: npm ERR! code ELIFECYCLE — the build script exited with status 1 while compiling mods/toast-plus/main.js\nline 17: npm ERR! code ELIFECYCLE — the build script exited with status 1 while compiling mods/toast-plus/main.js\nline 18: npm ERR! code ELIFECYCLE — the build script exited with status 1 while compiling mods/toast-plus/main.js\nline 19: npm ERR! code ELIFECYCLE — the build script exited with status 1 while compiling mods/toast-plus/main.js\nline 20: npm ERR! code ELIFECYCLE — the build script exited with status 1 while compiling mods/toast-plus/main.js",
+   "level": "error"
+  },
+  {
+   "title": "Deploy queued",
+   "body": "no agent and no program: level icon only",
+   "level": "info"
+  },
+  {
+   "title": "Disk almost full",
+   "body": "92% of /System/Volumes/Data used",
+   "level": "warning"
+  },
+  {
+   "title": "codex finished",
+   "body": "no agent matches this action",
+   "level": "info",
+   "action": {
+    "name": "agent.focus",
+    "args": {
+     "terminal": "t9999"
+    }
+   }
+  },
+  {
+   "title": "Backup done",
+   "body": "6th toast: the deck shows 3, the fan shows 5 then +1 more",
+   "level": "success"
+  }
+ ]
+}

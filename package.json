@@ -1,0 +1,32 @@
+{
+  "name": "herdr-pi",
+  "private": true,
+  "type": "module",
+  "description": "Pi tools in Herdr: answer Pi's questions from Herdr's agent rows, plus an optional Herdr look (the arcs layout).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FasalZein/herdr-pi.git"
+  },
+  "pi": {
+    "extensions": [
+      "./bridge/index.ts"
+    ]
+  },
+  "scripts": {
+    "test": "node --import ./test/support/pi-ask-ts.js --test \"test/*.test.js\" \"test/install/*.test.js\"",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "oxlint --deny-warnings --ignore-pattern \"**/fixtures/**\" lib bridge mods test tools",
+    "check": "npm run typecheck && npm run lint && npm test",
+    "dev:install": "sh tools/dev-install.sh",
+    "dev:check": "sh tools/dev-check.sh"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "1.6.1",
+    "@fasalzein/pi-ask": "https://github.com/FasalZein/pi-ask/archive/refs/tags/v1.2.0.tar.gz",
+    "@hegeldev/hegel": "0.6.2",
+    "@types/node": "24.19.4",
+    "oxlint": "1.95.0",
+    "typescript": "7.0.2"
+  }
+}

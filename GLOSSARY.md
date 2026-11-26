@@ -1,0 +1,21 @@
+# Glossary
+
+- **Ask**: one pending pi-ask flow (`pi-ask:started` until `pi-ask:completed`), keyed by `flowId`.
+- **Bridge**: the Pi extension in `bridge/`, loaded in every Pi process, that mirrors that process's session into the state dir and turns answer files into `pi-ask:submit`.
+- **Feature**: one bridge module behind `Feature { name, start(ctx) => stop }` (today: `asks`).
+- **State dir**: `~/.local/state/herdr-pi` (or `$HERDR_PI_STATE`): `sessions/` and `answers/`.
+- **Session record**: `sessions/<sessionId>.json`, the bridge's snapshot of its session, rewritten atomically.
+- **Answer file**: `answers/<sessionId>/<requestId>.json`, written by a mod, consumed and deleted by the bridge.
+- **Submit result**: pi-ask's `pi-ask:submit-result` for a requestId, kept in the record's `results`.
+- **Live / stale / dead**: heartbeat fresh / pid alive but heartbeat older than 90 s / pid gone.
+- **Draft**: what a card holds before Submit: per question the picked option values and the Other text.
+- **Other**: free text for a question, sent as `customText`.
+- **Subagent run**: one launch of a subagent by a session (`runId` from pi-subagents), listed in the parent's session record `children` while running or pinged.
+- **Ask terminal**: the terminal whose agent row shows an ask (own terminal, else nearest ancestor's).
+- **Headless child**: a subagent Pi without a TTY (print/json/rpc mode); it has no terminal. It gets no row (Herdr cannot open it); its asks show on its nearest ancestor's terminal row, and its parent's running count includes it.
+- **agents-plus**: Herdr's shipped agents list plus `agents-plus.patch`; holds the "?" on main-copy.
+- **spaces-plus tree**: the arcs sidebar: spaces with their agent and terminal rows (logic ported from the shipped agents list); holds the "?" on arcs.
+- **toast-plus**: the arcs layout's notifications: frosted copper/ice cards at the top right (`mods/toast-plus/DESIGN.md`).
+- **Receiver**: the copy of toast-plus Herdr opens in its own toast overlay for each notification; it hands the toast to the stack and closes at once.
+- **Stack**: the one frameless window overlay of toast-plus that draws every toast, as a deck that fans out on hover.
+- **Agent toast**: the toast Herdr posts itself when an agent finished or needs you while you weren't looking ("Pi finished", action `agent.focus {terminal}`); toast-plus shows the program logo, the agent's name, a Done / Needs you chip and the space orb row.

@@ -1,0 +1,15 @@
+{
+  "place": "none",
+  "title": "Spaces",
+  "cloned_from": {
+    "name": "spaces",
+    "version": "0.1.18"
+  },
+  "palette": [
+    {
+      "title": "Pi asks: open the first waiting question from the sidebar",
+      "command": "spaces-plus.open-ask",
+      "words": "pi ask answer question agent"
+    }
+  ]
+}

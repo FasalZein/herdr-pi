@@ -1,0 +1,17 @@
+--- a/main.js
++++ b/main.js
+@@ -1 +1,2 @@
++import { piAsksWatch, piAskBadge } from "./pi-asks/agents-hook.js";
+ // Agents in grouped or priority views; parents take their most urgent sub-agent's place.
+@@ -95,2 +96,3 @@
+     cx.timer.every(30000, (cx) => cx.notify());
++    piAsksWatch(this, cx);
+   }
+@@ -207,2 +209,3 @@
+       .child(div().flex_1().truncate().text_color(on ? t.foreground : t.muted).child(k.name || k.template || k.program?.name || k.address))
++      .child(piAskBadge(this, t, k.address))
+       .child(this.status(t, { status: st }, compact));
+@@ -377,2 +380,3 @@
+         .when(this.hovered !== a.address && Boolean(when), el => el.child(div().flex_none().text_size(11).text_color(t.dim).child(duration(now - when))))
++        .child(piAskBadge(this, t, a.address))
+         .child(this.status(t, a, byPriority && !isPinned));
