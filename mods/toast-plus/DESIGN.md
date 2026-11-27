@@ -24,6 +24,7 @@ Gridlines (window px at zoom 1; measured on herdr-app shots 2026-11-26, window 1
 - Stack: right edge x = W - 12 (6 inside the pane card's corner), top y = 60. Card radius 10 (pane radius 16 minus the 6 inset: concentric).
 - Card padding right 14, so the message's trailing edge sits on x = W - 26, the tab bar's trailing text line; the x button's box ends there too.
 - After a window resize the stack moves to the new W (reopen at the new spot); it never keeps a stale x.
+- Zoom: these numbers are script px. At Herdr zoom z they are z window px each (right edge W - 12z, top 60z); the viewport, event positions and measured sizes arrive in window px and are divided by z (model.js "Units"; bug 2026-11-27: at zoom 1.1 the card ran 26 px off the right edge and its ring hung below the frost). A zoom change reopens the stack like a resize.
 
 Tokens: theme() colors; arcs hues copper #e09a6e, champagne #f0c49c, ice #a9d0f2, steel #7f9cc4.
 - Card: width 360. Outer = the 1px ring: linear gradient 135deg copper #e09a6e -> ice #a9d0f2 (more stops by layering if the kit allows; two stops are fine). Inner fill inset 1px, radius 9.

@@ -20,9 +20,17 @@ export const CLICK_SLOP = 4; // press and release under 4px of travel is a click
 export const SWIPE_OUT = 90; // release past 90px dismisses
 export const DRAG_MIN = -20; // no further left than -20
 
-/** Top left of the stack's window overlay for a viewport, so the card lands on x = W - 12, y = 60. */
-export function windowAt(vp) {
-  return { x: vp.width - RIGHT - CARD_W - PAD.left, y: TOP - PAD.top };
+// Units: Herdr reports the viewport, event positions and on_size_change sizes in window px, and places an overlay
+// at window px; a mod's own lengths (.w(360), .left(24)) are script px, drawn at settings().zoom window px each. The
+// gridlines of DESIGN.md are script px, so at zoom 1.1 the card's right edge is W - 12 * 1.1 window px.
+
+/** The viewport in script px: what the mod's own lengths fill. */
+export const scriptViewport = (vp, zoom) => ({ width: vp.width / zoom, height: vp.height / zoom });
+
+/** Top left of the stack's window overlay, in window px, for a viewport in window px at a zoom, so the card lands on
+ *  the gridlines x = W - 12, y = 60 (script px) and the overlay's right edge on the window's. */
+export function windowAt(vp, zoom) {
+  return { x: vp.width - zoom * WIN_W, y: zoom * (TOP - PAD.top) };
 }
 
 /** Where the frost image goes inside a card whose top left sits at (cardX, cardY) in window px: the wallpaper's own

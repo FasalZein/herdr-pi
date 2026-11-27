@@ -6,7 +6,7 @@ import * as hegel from "@hegeldev/hegel";
 import * as gs from "@hegeldev/hegel/generators";
 import { readFileSync } from "node:fs";
 import {
-  CARD_W, PAD, WIN_W, ART, windowAt, frostRect, layoutStack, dismissAfter, releaseOf, dragOffset, dragOpacity, scrollStep, age,
+  CARD_W, PAD, WIN_W, ART, windowAt, frostRect, scriptViewport, layoutStack, dismissAfter, releaseOf, dragOffset, dragOpacity, scrollStep, age,
   statusOf, blockedOver, programFor, placeLine, isPlace, titleBesideChip, duration,
 } from "../mods/toast-plus/model.js";
 import { agentLabel } from "../lib/agent-name.js";
@@ -14,12 +14,32 @@ import { agentLabel } from "../lib/agent-name.js";
 const vpGen = gs.composite((tc) => ({ width: tc.draw(gs.integers({ minValue: 500, maxValue: 4000 })), height: tc.draw(gs.integers({ minValue: 300, maxValue: 3000 })) }));
 const heightsGen = gs.arrays(gs.integers({ minValue: 40, maxValue: 400 }), { maxSize: 12 });
 
-test("the front card lands on x = W - 12 (right edge) and y = 60 (top) for any window size", () => hegel.test((tc) => {
-  const vp = tc.draw(vpGen);
-  const at = windowAt(vp);
-  assert.equal(at.x + PAD.left + CARD_W, vp.width - 12);
-  assert.equal(at.y + PAD.top, 60);
-  assert.equal(at.x + WIN_W, vp.width); // the window's own right edge stays on screen
+// Herdr's zoom (settings().zoom): 1, the owner's 1.1, and the range a person can zoom to.
+const zoomGen = gs.oneOf(gs.sampledFrom([1, 1.100000023841858]), gs.floats({ minValue: 0.5, maxValue: 3 }));
+const near = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-6, `${what}: ${a} != ${b}`);
+
+// Bug 2026-11-27: at zoom 1.1 the overlay's `at` (window px) was computed as if script px were window px, so the
+// card's right part ran 26 px past the window's right edge. The overlay is placed in window px; its content (WIN_W
+// wide, the card at PAD.left..PAD.left + CARD_W) is drawn at zoom window px per script px.
+test("the front card lands on x = W - 12 (right edge) and y = 60 (top), script px, for any window size and zoom", () => hegel.test((tc) => {
+  const vp = tc.draw(vpGen), zoom = tc.draw(zoomGen);
+  const at = windowAt(vp, zoom);
+  near(at.x + zoom * (PAD.left + CARD_W), vp.width - zoom * 12, "card right edge, window px");
+  near(at.y + zoom * PAD.top, zoom * 60, "card top, window px");
+  near(at.x + zoom * WIN_W, vp.width, "overlay right edge on the window's"); // so the card never runs off screen
+}));
+
+// The wallpaper is drawn cover over the whole window in window px; the frost is drawn inside the card in script px.
+test("at any zoom the frost, drawn in script px, lines up with the window-px cover wallpaper", () => hegel.test((tc) => {
+  const vp = tc.draw(vpGen), zoom = tc.draw(zoomGen);
+  const at = windowAt(vp, zoom);
+  const cardX = at.x / zoom + PAD.left + 1, cardY = at.y / zoom + PAD.top + 1; // script px in the window
+  const r = frostRect(scriptViewport(vp, zoom), cardX, cardY);
+  const s = Math.max(vp.width / ART.width, vp.height / ART.height); // window px per art px
+  near(zoom * (r.left + cardX), (vp.width - ART.width * s) / 2, "frost left, window px");
+  near(zoom * (r.top + cardY), (vp.height - ART.height * s) / 2, "frost top, window px");
+  near(zoom * r.width, ART.width * s, "frost width, window px");
+  near(zoom * r.height, ART.height * s, "frost height, window px");
 }));
 
 // Differential: ART (model.js) against the PNG headers of the wallpaper and frost that dev-install.sh names. A wallpaper
@@ -222,7 +242,7 @@ test("a needs-you title drops the words its chip repeats; other titles stay whol
 // Review 2026-11-26 property list (toast-plus items 1-4, 6, 7, 9): the input classes the tests above do not generate.
 test("a viewport narrower than the window keeps the card's right edge on W - 12 (the window's x goes negative, no clamp)", () => hegel.test((tc) => {
   const vp = { width: tc.draw(gs.integers({ minValue: 0, maxValue: WIN_W })), height: tc.draw(gs.integers({ minValue: 0, maxValue: 300 })) };
-  const at = windowAt(vp);
+  const at = windowAt(vp, 1);
   assert.equal(at.x + PAD.left + CARD_W, vp.width - 12);
   assert.equal(at.x + WIN_W, vp.width);
 }));

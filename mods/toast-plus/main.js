@@ -5,7 +5,7 @@
 
 import { View, div, svg, image, PathBuilder, Background } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { props, closeOverlay, openOverlay, run, theme, shared, setShared, agents, spaces, layout, readTextFile, appHome, checking, knownAgents } from "herdr";
+import { props, closeOverlay, openOverlay, run, theme, shared, setShared, agents, spaces, layout, readTextFile, appHome, checking, knownAgents, settings } from "herdr";
 // Copied in from spaces-plus by tools/dev-install.sh (mods cannot import outside their folder at run time): the
 // space orb is the spaces-plus mark, frame 0, read from its cache.
 import { huesFor, fnv1a, lightness } from "./marks.js";
@@ -14,7 +14,7 @@ import { agentLabel } from "./pi-asks/lib/agent-name.js";
 import { terminalNames } from "./pi-asks/lib/ask-model.js";
 import { loadPending, watchSessions } from "./pi-asks/state.js";
 import {
-  CARD_W, PAD, WIN_W, windowAt, frostRect, layoutStack, dismissAfter, releaseOf, dragOffset, dragOpacity, scrollStep, age,
+  CARD_W, PAD, WIN_W, windowAt, frostRect, scriptViewport, layoutStack, dismissAfter, releaseOf, dragOffset, dragOpacity, scrollStep, age,
   SWIPE_OUT, statusOf, titleBesideChip, blockedOver, programFor, placeLine, isPlace,
 } from "./model.js";
 
@@ -29,7 +29,9 @@ const ICONS = "mods/toast-plus/icons"; // Lucide, as Herdr's own set (24 viewBox
 // Level icon and its theme color: error circle-x, warning triangle-alert, success circle-check, info info.
 const LEVEL = { error: ["circle-x", "blocked"], warning: ["triangle-alert", "working"], success: ["circle-check", "ansi2"], info: ["info", "accent"] };
 const LOGIN = /^([a-z0-9][a-z0-9_.-]{0,31}) needs login; run hc machine login \1$/;
-const viewport = () => globalThis.window.viewport_size();
+const viewport = () => globalThis.window.viewport_size(); // window px
+// Window px per script px (model.js "Units"): viewport, event positions and on_size_change sizes are window px.
+const zoom = () => settings().zoom;
 const RECT = () => PathBuilder.fill().move_to("0%", "0%").line_to("100%", "0%").line_to("100%", "100%").line_to("0%", "100%").close().build();
 const fill = (angle, from, to) => window.paint_path(RECT(), Background.linear_gradient(angle, from, to)).absolute().top(0).left(0).size_full();
 // The 1px ring: a stroke along the card's rounded rect, 0.5px in.
@@ -66,7 +68,7 @@ function orbFile(spaceId, t) {
 }
 
 function openStack() {
-  const id = openOverlay({ mod: "toast-plus", kind: "window", frame: "none", width: WIN_W, at: windowAt(viewport()), props: { stack: true } });
+  const id = openOverlay({ mod: "toast-plus", kind: "window", frame: "none", width: WIN_W, at: windowAt(viewport(), zoom()), props: { stack: true } });
   setShared(WIN, id);
   return id;
 }
@@ -99,6 +101,7 @@ export default class ToastPlus extends View {
 
   initStack(p, cx) {
     this.vp = viewport();
+    this.zoom = zoom();
     this.heights = {}; // id -> measured card height
     this.dx = {}; // id -> drag offset
     this.leaving = {}; // id -> "fade" | "swipe"
@@ -132,8 +135,8 @@ export default class ToastPlus extends View {
     const p = props();
     const now = Date.now();
     const vp = viewport();
-    if (vp.width !== this.vp.width || vp.height !== this.vp.height) {
-      // A resized window: reopen at the new spot, never at a stale x.
+    if (vp.width !== this.vp.width || vp.height !== this.vp.height || zoom() !== this.zoom) {
+      // A resized or rezoomed window: reopen at the new spot, never at a stale x.
       if (shared(WIN) === p.overlay) setShared(WIN, null);
       openStack();
       closeOverlay(p.overlay);
@@ -202,8 +205,8 @@ export default class ToastPlus extends View {
       .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
       .on_window_mouse_move((e, cx) => {
         if (!this.press || e.pressed_button !== "left") return;
-        const d = e.position.x - this.press.x;
-        this.press.moved = Math.max(this.press.moved, Math.hypot(d, e.position.y - this.press.y));
+        const d = (e.position.x - this.press.x) / this.zoom;
+        this.press.moved = Math.max(this.press.moved, Math.hypot(d, (e.position.y - this.press.y) / this.zoom));
         this.dx[this.press.id] = dragOffset(d);
         cx.notify();
       })
@@ -212,7 +215,8 @@ export default class ToastPlus extends View {
         if (!pr) return;
         this.press = null;
         const it = this.items().find((x) => x.id === pr.id);
-        const outcome = pr.moved < 4 ? releaseOf(e.position.x - pr.x, e.position.y - pr.y) : releaseOf(Math.max(4, e.position.x - pr.x), 0);
+        const dx = (e.position.x - pr.x) / this.zoom, dy = (e.position.y - pr.y) / this.zoom;
+        const outcome = pr.moved < 4 ? releaseOf(dx, dy) : releaseOf(Math.max(4, dx), 0);
         if (!it) return;
         if (outcome === "click") this.activate(it, cx);
         else if (outcome === "dismiss") this.dismiss(it.id, "swipe", cx);
@@ -233,16 +237,19 @@ export default class ToastPlus extends View {
     const x = PAD.left + box.left + dx, y = PAD.top + box.top + (this.entered.has(it.id) ? 0 : -14);
     const h = this.heights[it.id];
     const size = { w: box.width, h: box.height ?? h };
-    const vp = this.vp;
-    const win = windowAt(vp);
-    const fr = frostRect(vp, win.x + x + 1, win.y + y + 1);
+    const z = this.zoom;
+    const win = windowAt(this.vp, z); // window px
+    const fr = frostRect(scriptViewport(this.vp, z), win.x / z + x + 1, win.y / z + y + 1);
     const opacity = !shown ? 0 : this.press?.id === it.id || dx ? dragOpacity(dx) : 1;
     return div().id(`card-${it.id}`).absolute().left(x).top(y).w(box.width).when(Boolean(box.height), (el) => el.h(box.height))
       .rounded(10).shadow_lg()
       .opacity(opacity)
       .transition("opacity", { duration: leaving ? 300 : 200, easing: "ease-out" })
       .spring("top", { response: 260, damping: 0.86 }).spring("left", { response: 220, damping: 0.9 }).spring("width", { response: 260, damping: 0.86 })
-      .on_size_change((s, cx) => { if (front && Math.abs((this.heights[it.id] ?? 0) - s.height) > 0.5) { this.heights[it.id] = s.height; cx.notify(); } })
+      .on_size_change((s, cx) => {
+        const sh = s.height / z; // window px -> script px: the ring and the deck draw with it
+        if (front && Math.abs((this.heights[it.id] ?? 0) - sh) > 0.5) { this.heights[it.id] = sh; cx.notify(); }
+      })
       .on_hover((on, cx) => {
         if (!on && this.xHot === it.id) this.xHot = null;
         if (on !== (this.hot === it.id)) { this.hot = on ? it.id : this.hot === it.id ? null : this.hot; cx.notify(); }
