@@ -139,7 +139,7 @@ const running = (listed, kids) => Math.max(listed ?? 0, kids.filter((k) => k.sta
 const SUBAGENT_DONE_SOUND = "sounds/subagent-done.mp3";
 async function subagentDone() {
   const file = `${appHome()}/${SUBAGENT_DONE_SOUND}`;
-  try { await fs.stat(file); } catch { return; } // no such file: this person has no subagent sound
+  if (!(await fs.exists(file))) return; // this person has no subagent sound (Herdr's fs/promises has exists, no stat)
   playSound(file);
 }
 
