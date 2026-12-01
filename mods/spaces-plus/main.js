@@ -10,7 +10,8 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
-import { spaces, machines, panes, agents, terminals, focused, setAgentOrder, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout, checking, appHome, readTextFile, writeTextFile, props } from "herdr";
+import { spaces, machines, panes, agents, terminals, focused, setAgentOrder, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout, checking, appHome, readTextFile, writeTextFile, props, playSound } from "herdr";
+import * as fs from "fs/promises";
 import { renderMark, markSvg, huesFor, seedOf, fnv1a, lightness } from "./marks.js";
 // Copied in by tools/dev-install.sh (mods cannot import outside their folder at run time): the pi-ask "?".
 import { piAsksWatch, piAskBadge } from "./pi-asks/agents-hook.js";
@@ -133,6 +134,15 @@ function statusGlyph(t, status) {
 // row), at least its working sub-agent terminal rows (all depths; a Pi without the new bridge lists none).
 const running = (listed, kids) => Math.max(listed ?? 0, kids.filter((k) => k.status === "working").length);
 // Herdr's own context menu for a terminal's pane (the shipped menu mod's "pane" items), as the shipped tabs mod opens it.
+// Played when subagent runs the tree counted end (piAsksWatch onRunsEnded): one sound per load, however many ended in it.
+// Opt-in by convention: only when the person put this file in their Herdr app home.
+const SUBAGENT_DONE_SOUND = "sounds/subagent-done.mp3";
+async function subagentDone() {
+  const file = `${appHome()}/${SUBAGENT_DONE_SOUND}`;
+  try { await fs.stat(file); } catch { return; } // no such file: this person has no subagent sound
+  playSound(file);
+}
+
 const paneMenu = (pane, terminal) => openOverlay({ mod: "menu", kind: "popup", width: 200, props: { tab: "pane", target: { pane, terminal } } });
 // The count chip of a parent agent row (DESIGN.md "Round 5b", "Running count chip"), or nothing at 0: a solid
 // copper rounded square (the layout palette's ansi3, else the theme's working colour) with the background's dark ink.
@@ -199,7 +209,7 @@ export default class Spaces extends View {
     });
     // The pi-ask "?" on agent rows; command "spaces-plus.open-ask" opens the first one waiting.
     // Command "spaces-plus.agent-menu" opens the focused agent row's menu, as a right-click on it does (scripts, tests).
-    piAsksWatch(this, cx, { rows: true, onCommand: (c) => {
+    piAsksWatch(this, cx, { rows: true, onRunsEnded: subagentDone, onCommand: (c) => {
       const f = focused();
       if (c === "agent-menu" && f?.pane) paneMenu(f.pane, f.terminal ?? null);
     } });

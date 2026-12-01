@@ -152,6 +152,9 @@ poll and folder watch, no second poller:
   2026-11-26, three runs of `pi --mode json -p` with the bridge: 707, 602, 625 ms). So a child whose Pi does not load
   the bridge counts only for those 30 s. When several not-dead records share a terminal, the newest heartbeat wins, ties
   to the greater sessionId (`newestByTerminal`, also behind `terminalNames`).
+- Subagent-done sound: the tree plays `<app home>/sounds/subagent-done.mp3`, when that file exists, on a load where a run it
+  counted (`runningRuns`) no longer counts (`runEnds`): once per load, never on its first load, each run once; a launch
+  call in flight swapped for its started run (same parent, name and agent) is no end.
 - Right-click on an agent or sub-agent row that has a pane opens Herdr's own menu for that pane (the shipped `menu`
   mod, `props: { tab: "pane", target: { pane, terminal } }`, as the shipped tabs mod opens it). Command
   `spaces-plus.agent-menu` opens it for the focused pane (scripts and tests).

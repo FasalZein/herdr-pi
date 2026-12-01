@@ -2,10 +2,11 @@
 // spaces-plus tree (arcs layout) and in agents-plus (Herdr's agents list + agents-plus.patch, main-copy).
 // Clicking it opens the pi-asks card as a popup at the pointer.
 // The spaces-plus tree also reads the bridge's session records through it: sub-agent names (DESIGN.md "Round 5b") and
-// each agent row's running subagent count (the parent's own list of runs, ARCHITECTURE.md "Subagent runs").
+// each agent row's running subagent count (the parent's own list of runs, ARCHITECTURE.md "Subagent runs"), and the
+// ends of those runs (runEnds), for its subagent-done sound.
 import { div } from "gpui-kit";
 import { checking, nextCommand, openOverlay } from "herdr";
-import { asksByTerminal, runningByTerminal, terminalNames } from "./lib/ask-model.js";
+import { asksByTerminal, runEnds, runningByTerminal, runningRuns, terminalNames } from "./lib/ask-model.js";
 import { loadPending, watchSessions } from "./state.js";
 
 const POLL_MS = 5000;
@@ -15,7 +16,8 @@ const openAsk = (address) => openOverlay({ mod: "pi-asks", kind: "popup", width:
 /**
  * From the host view's init: keeps view.piAsks (terminal -> pending asks) current. A headless session's asks show on its
  * nearest ancestor's terminal row (askTerminal). With opts.rows (spaces-plus) the view also gets view.piNames
- * (terminal -> subagent name) and view.piRunning (terminal -> running subagent count).
+ * (terminal -> subagent name) and view.piRunning (terminal -> running subagent count), and opts.onRunsEnded(keys) gets
+ * the runs that ended since the last load (runEnds: never on the first load, each run once).
  * Command "<host mod>.open-ask" ("spaces-plus.open-ask", "agents-plus.open-ask") does what clicking
  * the first row's "?" does (for scripts and tests); any other command goes to opts.onCommand. The host must read no
  * other nextCommand().
@@ -25,6 +27,8 @@ export function piAsksWatch(view, cx, opts = {}) {
   view.piAsks = new Map();
   view.piNames = new Map();
   view.piRunning = new Map();
+  /** @type {import("./lib/ask-model.js").RunWatch | null} */
+  let runWatch = null;
   if (checking()) return;
   cx.spawn(async () => {
     for (;;) {
@@ -40,6 +44,9 @@ export function piAsksWatch(view, cx, opts = {}) {
     const pidAlive = (pid) => alive.has(pid);
     view.piNames = terminalNames(sessions, now, pidAlive);
     view.piRunning = runningByTerminal(sessions, now, pidAlive);
+    const step = runEnds(runWatch, runningRuns(sessions, now, pidAlive));
+    runWatch = step.watch;
+    if (step.ended.length) await opts.onRunsEnded?.(step.ended);
   });
 }
 

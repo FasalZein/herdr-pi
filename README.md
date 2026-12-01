@@ -19,6 +19,8 @@ Each part installs on its own. You can take the questions and skip the look, or 
 | `look` | The arcs layout and its mods: `spaces-plus`, `toast-plus`, `pane-plus`, `workspace-chrome-plus`, and the wallpaper. The look shows "?" and subagent counts only if `core` is installed too. |
 | `key` | The key `cmd-shift-a`, which opens the newest question. It needs `core`. |
 
+Sound when a subagent finishes: the look plays `~/.config/herdr-app/sounds/subagent-done.mp3` if you put an MP3 there, and nothing otherwise ([docs/customizing.md](docs/customizing.md) "Subagent sound").
+
 ## Requirements
 
 - macOS. This is the only system it has been run on.
