@@ -64,6 +64,10 @@ After a change, check the mod loads: `herdr-app check ~/.config/herdr-app/mods/<
 
 Edit the repo's `layouts/arcs.json`, run the installer with the part `look`, then `herdr-app do layout.switch --name arcs`.
 
+## Subagent sound
+
+Herdr's own sounds (Settings > Alerts) play when a whole agent finishes or needs you. The arcs tree adds one for a subagent: when a pi-subagents run it counted ends (finished, killed, or its Pi gone), it plays `sounds/subagent-done.mp3` in the Herdr app home (`~/.config/herdr-app`), once for runs that end together. The repo ships no sound: copy any MP3 to that path to turn it on, delete it to turn it off.
+
 ## Change the key
 
 The installer's `key` part adds `"cmd-shift-a": "mod.open:pi-asks"` under `global` in `keys.json`. The value is built in `tools/install-config.mjs`.
